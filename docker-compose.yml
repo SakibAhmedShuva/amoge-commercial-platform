@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: amoge-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-amoge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-amoge_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-amoge_ops}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - amoge_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-amoge} -d ${POSTGRES_DB:-amoge_ops}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  amoge_pgdata:
